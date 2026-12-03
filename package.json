@@ -1,0 +1,1 @@
+{ "name": "mizaan-mobile", "private": true, "type": "module", "scripts": { "test": "node --test tests/core.test.mjs" } }

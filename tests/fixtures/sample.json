@@ -1,0 +1,93 @@
+{
+ "note": "Made by tests/make-fixture.cjs with the laptop code. Test keys only.",
+ "pairingA": "MZP1/eed205c7/3Z_3_IVyOo8PPWs2sBsN_XEUW1wn8pxEI0kQbEeHqQA/%D8%A3%D8%B3%D9%85%D8%A7%D9%83%20%D8%A7%D9%84%D8%AD%D8%A7%D8%AC%20%D8%AD%D8%B3%D9%86",
+ "pairingB": "MZP1/3ea873e2/wcn7VWHwMB-qQFrwlegtYg-wNRQMgg-L-235dcwP6ds/%D8%A3%D8%B3%D9%85%D8%A7%D9%83%20%D8%A7%D9%84%D8%AD%D8%A7%D8%AC%20%D8%AD%D8%B3%D9%86",
+ "pairingStranger": "MZP1/a858e81e/3dvjOk6vIizGhGN7ZDaB4nRcQQTnSsUlWj8RBL25qUw/%D9%85%D8%AD%D9%84%20%D8%AA%D8%A7%D9%86%D9%8A",
+ "frames": [
+  "MZ1/a1b2c3/0/3/TVpNMQLu0gXHccUIvuNZR8l8LpcVGz4ch-JmZDXf4SZ-E-rg7cAR062z3yFfXJKhVPVm7e52CPgAmYLwAKsWAdZlyedNPqhz4jJuBHy3KQ5z6787yHZNP0-AGV0pHJivNKdgIfbb7vHjFClEYMLF-cAsZRihYu9Q6QPUdPqVKlucjrU-EkYslbDXEs4BGEJQxB0-QKwYmgZRSL7xP-MNkjZHnFdG4-q6PINQEJG6dLdw86DA2VdRJnZb8PDYrWiwXfIF25MZvqz1TavSwu_qzKeJtBPJKZgcnBtVfYijS3eIrCowjuyNQMPQ9tLAZfmAYtrWhxm8OQ-SzuFLZhzbKxkmKaQEFYfFdMXZOeT5PNrSlDtpU1UVtXiq-pRcXz6q4JEOhceHIR9YAO3jrzhf8DlFiFZGW9Grm5-tNlR4GF7s_shthK04jUBMXChYVLzX0J",
+  "MZ1/a1b2c3/1/3/ONx7jFEpeFT44Un1Wn8D767qkS3ZSQJHElYZtNLMdfoIcTwr0wRpVTzZzQMegsl3Mhj4OmSAovlNlE9J3gMWm62EhOshzi0lDPF39TYs5kkD5Gvk5SsaTQMFOhfY5Ns36A9MoHh92zDs1nWtZacB0jH-ABHHZnBdC5RAVZonyCGdCz-2miRhW2nhVEV4smq88Cr_M0tpCCEMpmbt6JngwAas8r6W7NMpq2O4WUIpuqT7xByiJ0mnPeDaFZL-DdQHoj_0A1EFDAjd8t2CBBrQtRNeHcGUc717FRTkF1zI_IBNyuVcBX-FGc6aVDvK572fYawfYUg_2Plffii-CldsGxjT43VeDA0AbOtWLE-IOrNGb31nE_nMxqg0bvU6p94eBkkslSU8-h7UfLlUo8EHlPOURvFGlqeAStj_MG4UbIctHgk6bOWdY3I84clKxBoSt5",
+  "MZ1/a1b2c3/2/3/tk824maFpFoRrxC95wlz3tI"
+ ],
+ "snapshot": {
+  "v": 1,
+  "shop": "أسماك الحاج حسن",
+  "at": "2026-12-03T19:40:00.000Z",
+  "date": "2026-12-03",
+  "today": {
+   "sales": 1234550,
+   "cashSales": 834550,
+   "creditSales": 400000,
+   "expenses": 25000,
+   "netProfit": 187525,
+   "notFinal": false
+  },
+  "month": {
+   "from": "2026-12-01",
+   "sales": 3500000,
+   "expenses": 90000,
+   "netProfit": 512300,
+   "notFinal": true
+  },
+  "money": [
+   {
+    "name": "الدرج",
+    "balance": 834550
+   },
+   {
+    "name": "فودافون كاش",
+    "balance": 150000
+   },
+   {
+    "name": "البنك",
+    "balance": -20000
+   }
+  ],
+  "moneyTotal": 964550,
+  "customers": [
+   [
+    "مطعم الصيّاد",
+    "01223334444",
+    140000,
+    "2026-11-28"
+   ],
+   [
+    "محل أبو يوسف",
+    null,
+    98050,
+    null
+   ],
+   [
+    "المعلم حسن الإسكندراني",
+    "+20 100 555 6677",
+    5000,
+    "2026-12-02"
+   ]
+  ],
+  "receivableTotal": 243050,
+  "suppliers": [
+   [
+    "الحاج سيد",
+    "01001112222",
+    500000
+   ]
+  ],
+  "payableTotal": 500000,
+  "stock": [
+   [
+    "بلطي",
+    0,
+    70500
+   ],
+   [
+    "بلطي طاولة",
+    1,
+    12000
+   ]
+  ],
+  "awaitingTrucks": 2,
+  "advances": {
+   "owedToUs": 30000,
+   "weOwe": 0
+  }
+ }
+}
