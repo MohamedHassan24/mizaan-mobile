@@ -1,12 +1,12 @@
 {
  "note": "Made by tests/make-fixture.cjs with the laptop code. Test keys only.",
- "pairingA": "MZP1/eed205c7/3Z_3_IVyOo8PPWs2sBsN_XEUW1wn8pxEI0kQbEeHqQA/%D8%A3%D8%B3%D9%85%D8%A7%D9%83%20%D8%A7%D9%84%D8%AD%D8%A7%D8%AC%20%D8%AD%D8%B3%D9%86",
- "pairingB": "MZP1/3ea873e2/wcn7VWHwMB-qQFrwlegtYg-wNRQMgg-L-235dcwP6ds/%D8%A3%D8%B3%D9%85%D8%A7%D9%83%20%D8%A7%D9%84%D8%AD%D8%A7%D8%AC%20%D8%AD%D8%B3%D9%86",
- "pairingStranger": "MZP1/a858e81e/3dvjOk6vIizGhGN7ZDaB4nRcQQTnSsUlWj8RBL25qUw/%D9%85%D8%AD%D9%84%20%D8%AA%D8%A7%D9%86%D9%8A",
+ "pairingA": "MZP1/1a224075/a8iF7TwMe6N1tuaKFfZa5-Tw0g5rx_yozVL0e2MvNg8/%D8%A3%D8%B3%D9%85%D8%A7%D9%83%20%D8%A7%D9%84%D8%AD%D8%A7%D8%AC%20%D8%AD%D8%B3%D9%86",
+ "pairingB": "MZP1/1369a2ed/_eurUGt-5btPF19OsAmNs-uak1Pux-2e4uDwdgqB9cY/%D8%A3%D8%B3%D9%85%D8%A7%D9%83%20%D8%A7%D9%84%D8%AD%D8%A7%D8%AC%20%D8%AD%D8%B3%D9%86",
+ "pairingStranger": "MZP1/800acc1d/SUtqVcjwiq-pRvDjZ3yntXQpgDP1khhq_rUBGxYlgJY/%D9%85%D8%AD%D9%84%20%D8%AA%D8%A7%D9%86%D9%8A",
  "frames": [
-  "MZ1/a1b2c3/0/3/TVpNMQLu0gXHccUIvuNZR8l8LpcVGz4ch-JmZDXf4SZ-E-rg7cAR062z3yFfXJKhVPVm7e52CPgAmYLwAKsWAdZlyedNPqhz4jJuBHy3KQ5z6787yHZNP0-AGV0pHJivNKdgIfbb7vHjFClEYMLF-cAsZRihYu9Q6QPUdPqVKlucjrU-EkYslbDXEs4BGEJQxB0-QKwYmgZRSL7xP-MNkjZHnFdG4-q6PINQEJG6dLdw86DA2VdRJnZb8PDYrWiwXfIF25MZvqz1TavSwu_qzKeJtBPJKZgcnBtVfYijS3eIrCowjuyNQMPQ9tLAZfmAYtrWhxm8OQ-SzuFLZhzbKxkmKaQEFYfFdMXZOeT5PNrSlDtpU1UVtXiq-pRcXz6q4JEOhceHIR9YAO3jrzhf8DlFiFZGW9Grm5-tNlR4GF7s_shthK04jUBMXChYVLzX0J",
-  "MZ1/a1b2c3/1/3/ONx7jFEpeFT44Un1Wn8D767qkS3ZSQJHElYZtNLMdfoIcTwr0wRpVTzZzQMegsl3Mhj4OmSAovlNlE9J3gMWm62EhOshzi0lDPF39TYs5kkD5Gvk5SsaTQMFOhfY5Ns36A9MoHh92zDs1nWtZacB0jH-ABHHZnBdC5RAVZonyCGdCz-2miRhW2nhVEV4smq88Cr_M0tpCCEMpmbt6JngwAas8r6W7NMpq2O4WUIpuqT7xByiJ0mnPeDaFZL-DdQHoj_0A1EFDAjd8t2CBBrQtRNeHcGUc717FRTkF1zI_IBNyuVcBX-FGc6aVDvK572fYawfYUg_2Plffii-CldsGxjT43VeDA0AbOtWLE-IOrNGb31nE_nMxqg0bvU6p94eBkkslSU8-h7UfLlUo8EHlPOURvFGlqeAStj_MG4UbIctHgk6bOWdY3I84clKxBoSt5",
-  "MZ1/a1b2c3/2/3/tk824maFpFoRrxC95wlz3tI"
+  "MZ1/a1b2c3/0/3/TVpNMQIaIkB1tt6pFaE4imYj8auta7ooy3En8kaCGBRlaUuMD08zOFKxl1kBROtdNHBo6_ogmiABMwJPPs_YwXU2iZLiE2mi7eK8czFzC7qMhaoCr00pVQVdLq9Ds0N3TZVp58P38y_iAKy3pWnrgH_RURfmXBYQmnRKefkxfV3JG_QF9IIuaQEgCAlNHHpJbdSNyTY_M1oSjCIpN41DwacRF5pylR3lVk4nH1e7kbnE8t-8IQfns-iGIQYqpRUpUJaPtssnV3mOEFsM6wQwuR5UTdTo0f75NWQwF1VtW_yer6HnGT-ZiCqQblbe1TrTXXe_fGsGcIi5rPKOZKHQ3JbWtFO8GwQ0Pz2B-JSCWIRzkBkAvxkDoWtDY7ZO4L0gu596xUaEqolNRklu4xYzgGiVlU_f5q9pUZjdiFyQQ6fTdNp9QyF3tjtq-SjV7rAS65",
+  "MZ1/a1b2c3/1/3/DRXLACeTF6QUHm95U2PKkoUKdGqlCD6NQVjXQCaltIckXaJFVs5pX7Wnkz6bqDC3j9xOnyo9bbXrfp_RFRz2CCiMd3RFe5zOuIfSI5fAupcBN6PVK7J8aqLG4FaqruhWzNVsbzfnntAVP_9rPcDSvXX6ZU0kfKWQFFdo-ztC2bz3CRLuQANhJSKTeEL5emANgdLADaC7uMFROFEg2i9KzeI4rqax0F-k0ToBaMbNeqsoCM5IPI92Eq8zkUF1iQ97V8ETYaNC7VQYd7UgS1GGUWtapxJPprPZX1m_x6dhFRHjGp92ubCW9FF5R9PO8SV9VmDhIZsKKS8rTZw503hru6uChNwJG0RXKs9TNOPFrbP6lrr0unRBcODI0XPIOGUNQhHJ5mHrCSGsjj7QKnbqoUttNAZA0SyEcrCrAxpDdMzC5YejNMpCcPr0ACZQ-XALNc",
+  "MZ1/a1b2c3/2/3/u82RwrXfuHR4IsCQhzTXgkhqUHhxN1C4WfQqkQymtyWNQbISn19mgij1okNz7lItQaGuhwLRmRP2XC69M8crNHc5FjasKbpSbpqPwBn_i8o"
  ],
  "snapshot": {
   "v": 1,
@@ -88,6 +88,44 @@
   "advances": {
    "owedToUs": 30000,
    "weOwe": 0
+  },
+  "tafareed": {
+   "date": "2026-12-03",
+   "customers": [
+    [
+     "مطعم الصيّاد",
+     140000,
+     [
+      [
+       "بلطي",
+       0,
+       20000,
+       7000,
+       140000
+      ]
+     ]
+    ],
+    [
+     "محل أبو يوسف",
+     98050,
+     [
+      [
+       "بوري",
+       0,
+       10500,
+       8500,
+       89250
+      ],
+      [
+       "بلطي طاولة",
+       1,
+       2000,
+       4400,
+       8800
+      ]
+     ]
+    ]
+   ]
   }
  }
 }

@@ -20,6 +20,10 @@ const snapshot = {
   stock: [['بلطي', 0, 70500], ['بلطي طاولة', 1, 12000]],
   awaitingTrucks: 2,
   advances: { owedToUs: 30000, weOwe: 0 },
+  tafareed: { date: '2026-12-03', customers: [
+    ['مطعم الصيّاد', 140000, [['بلطي', 0, 20000, 7000, 140000]]],
+    ['محل أبو يوسف', 98050, [['بوري', 0, 10500, 8500, 89250], ['بلطي طاولة', 1, 2000, 4400, 8800]]],
+  ] },
 };
 const envelope = m.sealSnapshot(snapshot, [{ tag: a.tag, keyHex: a.key.toString('hex') }, { tag: b.tag, keyHex: b.key.toString('hex') }]);
 const frames = m.toFrames(envelope, 'a1b2c3');

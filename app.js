@@ -244,7 +244,7 @@ async function scan(mode) {
 
 // ---- Main screen
 
-const TABS = [['summary', 'الملخص'], ['customers', 'الزبائن'], ['suppliers', 'الموردين'], ['stock', 'المخزن']];
+const TABS = [['summary', 'الملخص'], ['customers', 'الزبائن'], ['suppliers', 'الموردين'], ['tafareed', 'تفاريد'], ['stock', 'المخزن']];
 
 function main() {
   const snap = state.content?.snapshot;
@@ -269,7 +269,7 @@ function main() {
     c.innerHTML = `<div class="empty"><h2>لسه مفيش أرقام</h2>على الكمبيوتر دوس <b>«ابعت للموبايل»</b>، وهنا دوس <b>«حدّث»</b> ووجّه الكاميرا على المربع.</div>`;
     return;
   }
-  ({ summary, customers: people, suppliers: people, stock }[state.tab])(c, snap, state.tab);
+  ({ summary, customers: people, suppliers: people, tafareed, stock }[state.tab] || summary)(c, snap, state.tab);
 }
 
 const stat = (label, value, sub = '', cls = '') =>
@@ -330,6 +330,39 @@ function people(c, s, tab) {
   };
   const q = c.querySelector('#q');
   q.oninput = () => { state.query = q.value; draw(); };
+  draw();
+}
+
+/** تفاريد الزبائن of the last day with sales: the same as the printed sheet on the computer (Mans 2026-12-04). */
+function tafareed(c, s) {
+  const t = s.tafareed;
+  if (!t) {
+    c.innerHTML = `<div class="empty">${s.tafareed === null ? 'لسه مفيش زبون اشترى حاجة' : 'التفاريد محتاجة نسخة أحدث من ميزان على الكمبيوتر'}</div>`;
+    return;
+  }
+  const dayTotal = t.customers.reduce((sum, x) => sum + x[1], 0);
+  c.innerHTML = `
+    <h2>تفاريد الزبائن · يوم <span class="ltr">${dayText(t.date)}</span></h2>
+    ${t.date < s.date ? `<div class="card note">دي تفاريد آخر يوم فيه بيع (${dayText(t.date)}).</div>` : ''}
+    <input class="search" id="q" type="search" placeholder="دوّر على زبون بالاسم" value="${esc(state.query)}" autocomplete="off">
+    <div class="muted small gap-below">${t.customers.length} زبون · إجمالي اليوم: <b class="ltr">${money(dayTotal)} ج</b></div>
+    <div id="list"></div>`;
+  const list = c.querySelector('#list');
+  const draw = () => {
+    const q = normalizeArabic(state.query);
+    const shown = q ? t.customers.filter((x) => normalizeArabic(x[0]).includes(q)) : t.customers;
+    list.innerHTML = shown.length === 0
+      ? `<div class="empty">${q ? 'مفيش اسم كده' : 'مفيش زبون اشترى في اليوم ده'}</div>`
+      : shown.map(([name, total, lines]) => `<div class="card taf">
+          <div class="taf-head"><span>الزبون / <b>${esc(name)}</b></span><span>إجمالي اليوم: <b class="ltr">${money(total)}</b></span></div>
+          <table class="lines taf-lines">
+            <tr class="head"><td>الصنف</td><td class="num">الكمية</td><td class="num">السعر</td><td class="num">الإجمالي</td></tr>
+            ${lines.map(([item, piece, q, price, sum]) => `<tr><td>${esc(item)}</td><td class="num q">${qty(q, piece)}</td><td class="num">${money(price)}</td><td class="num">${money(sum)}</td></tr>`).join('')}
+            <tr class="total-row"><td colspan="3">الإجمالي</td><td class="num">${money(total)}</td></tr>
+          </table></div>`).join('');
+  };
+  const qi = c.querySelector('#q');
+  qi.oninput = () => { state.query = qi.value; draw(); };
   draw();
 }
 

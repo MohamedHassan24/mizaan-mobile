@@ -13,6 +13,9 @@ short moving QR code and this app reads it with the camera.
 - **Format**: pairing QR `MZP1/<tag>/<key>/<shop>`, summary QR loop `MZ1/<id>/<i>/<n>/<piece>`, envelope `MZM1…`
   (AES-256-GCM, deflate-raw). It must match the laptop's `src/main/services/mobile.ts`.
 
+Screens: الملخص, الزبائن, الموردين, تفاريد (the printed «تفاريد الزبائن» of the last day with sales, with search; from
+laptop 1.0.0-rc.4, `snapshot.tafareed`), المخزن.
+
 Files: `index.html`, `app.js` (screens), `core.js` (frames, decryption, PIN vault: no screen), `sw.js`, `app.css`,
 `manifest.webmanifest`, `vendor/jsQR.js` (QR reader, Apache-2.0, see `vendor/jsQR-LICENSE`), `fonts/` (Cairo, SIL OFL,
 see `fonts/Cairo-OFL.txt`).
