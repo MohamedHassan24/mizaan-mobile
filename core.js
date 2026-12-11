@@ -125,11 +125,85 @@ export function money(p) {
   return (neg ? '-' : '') + pounds + (pi ? '.' + String(pi).padStart(2, '0') : '');
 }
 
-/** Thousandths → "12.5 ك" or "3 طاولة". */
-export function qty(q, byPiece) {
+/** The word of an item's quantity: 'p' قطعة / 'l' لتر (laptop README 90), else طاولة or ك (kilo). */
+export const unitWord = (byPiece, unit) => (unit === 'p' ? 'قطعة' : unit === 'l' ? 'لتر' : byPiece ? 'طاولة' : 'ك');
+/** The unit of a row for the stock filter: 'kg' | 'tola' | 'p' | 'l'. */
+export const unitKey = (byPiece, unit) => unit || (byPiece ? 'tola' : 'kg');
+export const UNIT_NAMES = { kg: 'كيلو', tola: 'طاولة', p: 'قطعة', l: 'لتر' };
+
+/** Thousandths → "12.5 ك", "3 طاولة", "4 قطعة", "1.5 لتر". */
+export function qty(q, byPiece, unit) {
   const n = q / 1000;
   const s = (Math.round(n * 1000) / 1000).toLocaleString('en-US', { maximumFractionDigits: 3 });
-  return byPiece ? `${s} طاولة` : `${s} ك`;
+  return `${s} ${unitWord(byPiece, unit)}`;
+}
+
+export function addDays(iso, n) {
+  const d = new Date(iso + 'T00:00:00Z');
+  d.setUTCDate(d.getUTCDate() + n);
+  return d.toISOString().slice(0, 10);
+}
+
+/** Up or down against a figure to compare with: "+12%" / "-5%" / "" when there is nothing to compare with. */
+export function change(now, before) {
+  if (!before) return '';
+  const p = Math.round(((now - before) * 100) / Math.abs(before));
+  return (p > 0 ? '+' : '') + p + '%';
+}
+
+// ---- Stock (laptop README 94/98): the shop's own stock, rows [item, by piece, qty, value, unit?]
+
+/** Search by name, keep one unit (or 'all'), sort by 'name' | 'qty' | 'value'. Below-zero rows stay. */
+export function filterStock(rows, { q = '', unit = 'all', sort = 'name' } = {}) {
+  const nq = normalizeArabic(q);
+  const out = rows.filter((r) => (unit === 'all' || unitKey(r[1], r[4]) === unit) && (!nq || normalizeArabic(r[0]).includes(nq)));
+  if (sort === 'qty') out.sort((a, b) => b[2] - a[2]);
+  else if (sort === 'value') out.sort((a, b) => (b[3] ?? 0) - (a[3] ?? 0));
+  return out;
+}
+
+/** Customers late in paying (5th element: days since the oldest unpaid invoice). */
+export const lateCustomers = (snap) => (snap.customers || []).filter((c) => c.length > 4);
+
+// ---- «تقرير المصاريف» notes: the laptop's rules (src/main/services/expensereport.ts notesOf), written here so the
+// summary carries only the figures. Keep the two the same.
+
+const isOther = (name) => /^(أخرى|اخرى|أخري|اخري|متنوع|متنوعة|مصاريف أخرى|تانية)$/.test(name.trim());
+const pct = (a, b) => (b ? Math.round((a * 100) / b) : 0);
+
+/** exp = { from, to, rows: [name, amount, count, previous][], salesProfit }. */
+export function expenseNotes(exp) {
+  const P = money;
+  const days = Math.round((Date.parse(exp.to + 'T00:00:00Z') - Date.parse(exp.from + 'T00:00:00Z')) / 86400000) + 1;
+  const rows = exp.rows.map(([name, amount, count, previous]) => ({ name, amount, count, previous }));
+  const total = rows.reduce((t, r) => t + r.amount, 0), prev = rows.reduce((t, r) => t + r.previous, 0), profit = exp.salesProfit;
+  const out = [];
+  if (total === 0) return prev > 0 ? ['مفيش مصاريف في المدة دي.'] : [];
+  const top = rows[0];
+  out.push(`أكبر مصروف «${top.name}»: ${P(top.amount)} ج، يعني ${pct(top.amount, total)}% من المصاريف. لو قللته 10% توفر ${P(Math.round(top.amount / 10))} ج.`);
+  if (prev > 0) {
+    const d = pct(total - prev, prev);
+    if (d >= 10) out.push(`المصاريف كلها زادت ${d}% عن المدة اللي قبلها (من ${P(prev)} لـ ${P(total)} ج).`);
+    else if (d <= -10) out.push(`كويس: المصاريف قلت ${-d}% عن المدة اللي قبلها (من ${P(prev)} لـ ${P(total)} ج).`);
+  }
+  for (const r of rows.filter((r) => r.previous > 0 && r.amount - r.previous >= 10000 && (r.amount - r.previous) * 4 >= r.previous)
+    .sort((a, b) => (b.amount - b.previous) - (a.amount - a.previous)).slice(0, 3)) {
+    out.push(`«${r.name}» زاد ${pct(r.amount - r.previous, r.previous)}% (من ${P(r.previous)} لـ ${P(r.amount)} ج): شوف إيه اللي اتغير.`);
+  }
+  for (const r of rows.filter((r) => r.previous === 0 && r.amount * 20 >= total && r.amount >= 10000).slice(0, 2)) {
+    out.push(`«${r.name}» مصروف جديد المدة دي: ${P(r.amount)} ج.`);
+  }
+  if (days >= 7) for (const r of rows.filter((r) => r.count >= days * 0.7).slice(0, 2)) {
+    out.push(`«${r.name}» اتصرف ${r.count} مرة (حوالي ${P(Math.round(r.amount / days))} ج في اليوم): مبلغ صغير بس بيتكرر، وفي الشهر بيبقى ${P(Math.round((r.amount / days) * 30))} ج.`);
+  }
+  for (const r of rows.filter((r) => isOther(r.name) && r.amount * 10 >= total)) {
+    out.push(`«${r.name}» فيها ${P(r.amount)} ج (${pct(r.amount, total)}%): اكتب ملاحظة مع المصروف أو استعمل نوع واضح، عشان تعرف الفلوس دي راحت فين.`);
+  }
+  if (profit > 0) {
+    if (total > profit) out.push(`المصاريف (${P(total)} ج) أكبر من مكسب البيع (${P(profit)} ج) في المدة دي: المحل خسران.`);
+    else out.push(`المصاريف = ${pct(total, profit)}% من مكسب البيع (${P(total)} من ${P(profit)} ج).`);
+  }
+  return out;
 }
 
 /** Today in Cairo, YYYY-MM-DD. */

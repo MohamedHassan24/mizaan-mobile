@@ -1,8 +1,8 @@
 // ميزان على الموبايل: the screens. Data comes only from the shop's laptop through the camera (see core.js); this page
 // never sends anything anywhere. Arabic, right to left, big buttons.
 import {
-  FrameCollector, NotPairedError, cairoToday, dayText, lockSeconds, money, normalizeArabic, openEnvelope, openVault, parsePairing, pinKey, qty,
-  sealVault, whenText,
+  FrameCollector, NotPairedError, UNIT_NAMES, addDays, cairoToday, change, dayText, expenseNotes, filterStock, lateCustomers, lockSeconds, money,
+  normalizeArabic, openEnvelope, openVault, parsePairing, pinKey, qty, sealVault, unitKey, whenText,
 } from './core.js';
 
 const app = document.getElementById('app');
@@ -41,6 +41,9 @@ const state = {
   content: null, // { pairing: {tag, key, shop}, snapshot }
   tab: 'summary',
   query: '',
+  lateOnly: false, // customers: only those late in paying
+  stockUnit: 'all', stockSort: 'name',
+  profitView: 'days', // 'days' | 'items' | 'expenses'
   hiddenAt: 0,
 };
 
@@ -244,7 +247,7 @@ async function scan(mode) {
 
 // ---- Main screen
 
-const TABS = [['summary', 'الملخص'], ['customers', 'الزبائن'], ['suppliers', 'الموردين'], ['tafareed', 'تفاريد'], ['stock', 'المخزن']];
+const TABS = [['summary', 'الملخص'], ['profit', 'المكسب'], ['customers', 'الزبائن'], ['suppliers', 'الموردين'], ['tafareed', 'تفاريد'], ['stock', 'المخزن']];
 
 function main() {
   const snap = state.content?.snapshot;
@@ -263,32 +266,48 @@ function main() {
     <nav class="tabs">${TABS.map(([k, l]) => `<button data-tab="${k}" class="${state.tab === k ? 'on' : ''}">${l}</button>`).join('')}</nav>`;
   document.getElementById('refresh').onclick = () => scan('sync');
   document.getElementById('menu').onclick = menu;
-  app.querySelectorAll('.tabs button').forEach((b) => (b.onclick = () => { state.tab = b.dataset.tab; state.query = ''; main(); }));
+  app.querySelectorAll('.tabs button').forEach((b) => (b.onclick = () => { state.tab = b.dataset.tab; state.query = ''; state.lateOnly = false; main(); }));
   const c = document.getElementById('content');
   if (!snap) {
     c.innerHTML = `<div class="empty"><h2>لسه مفيش أرقام</h2>على الكمبيوتر دوس <b>«ابعت للموبايل»</b>، وهنا دوس <b>«حدّث»</b> ووجّه الكاميرا على المربع.</div>`;
     return;
   }
-  ({ summary, customers: people, suppliers: people, tafareed, stock }[state.tab] || summary)(c, snap, state.tab);
+  ({ summary, profit, customers: people, suppliers: people, tafareed, stock }[state.tab] || summary)(c, snap, state.tab);
 }
 
 const stat = (label, value, sub = '', cls = '') =>
   `<div class="stat ${cls}"><div class="label">${label}</div><div class="value${value < 0 ? ' neg' : ''}">${money(value)} <small>ج</small></div>${sub ? `<div class="sub">${sub}</div>` : ''}</div>`;
 
+const notFinal = (f) => (f ? ' <span class="tag">مش نهائي</span>' : '');
+/** "+12%" in green / "-5%" in red, next to a figure compared with an earlier one. */
+const chg = (now, before) => { const t = change(now, before); return t ? ` <span class="chg ${t[0] === '-' ? 'down' : 'up'}">${t}</span>` : ''; };
+const dm = (iso) => dayText(iso).slice(0, 5); // "dd/mm"
+
 function summary(c, s) {
-  const notFinal = (f) => (f ? ' <span class="tag">مش نهائي</span>' : '');
+  const late = lateCustomers(s);
+  const cmp = s.compare;
+  const row = (label, f, cls = '') => `<tr class="${cls}"><td>${label}</td><td class="num">${money(f.sales)}</td><td class="num${f.netProfit < 0 ? ' neg' : ''}">${money(f.netProfit)}${f.notFinal ? ' *' : ''}</td></tr>`;
   c.innerHTML = `
+    ${s.belowCost?.invoices ? `<div class="card note warn-line">النهارده <b>${s.belowCost.invoices}</b> ${s.belowCost.invoices === 1 ? 'فاتورة فيها' : 'فواتير فيها'} بيع تحت التكلفة · الفرق <b class="ltr">${money(s.belowCost.loss)}</b> ج</div>` : ''}
+    ${late.length ? `<button class="card note warn-line go" id="go-late">${late.length} ${late.length === 1 ? 'زبون متأخر' : 'زباين متأخرين'} أكتر من ${s.lateDays} يوم · عليهم <b class="ltr">${money(late.reduce((t, x) => t + x[2], 0))}</b> ج <span class="arrow">←</span></button>` : ''}
     <h2>النهارده</h2>
     <div class="stats">
       ${stat('المبيعات', s.today.sales, `كاش ${money(s.today.cashSales)} · آجل ${money(s.today.creditSales)}`, 'wide')}
       ${stat('المكسب' + notFinal(s.today.notFinal), s.today.netProfit)}
       ${stat('المصاريف', s.today.expenses)}
+      ${s.todayMoney ? stat('اتحصّل من الزبائن', s.todayMoney.collections) + stat('اتدفع للموردين', s.todayMoney.supplierPayments) : ''}
     </div>
+    ${cmp ? `<div class="card"><h2>قارن</h2><table class="lines cmp">
+      <tr class="head"><td></td><td class="num">المبيعات</td><td class="num">المكسب</td></tr>
+      ${row('النهارده', { sales: s.today.sales, netProfit: s.today.netProfit, notFinal: s.today.notFinal }, 'strong')}
+      ${row(`امبارح <span class="muted small ltr">${dm(addDays(s.date, -1))}</span>`, cmp.yesterday)}
+      ${row(`الأسبوع اللي فات <span class="muted small ltr">${dm(addDays(s.date, -7))}</span>`, cmp.lastWeek)}
+    </table>${[cmp.yesterday, cmp.lastWeek, s.today].some((f) => f.notFinal) ? '<div class="muted small">* مش نهائي: فيه عربية لسه حسابها ما اتعملش.</div>' : ''}</div>` : ''}
     <h2>الشهر لحد النهارده</h2>
     <div class="stats">
-      ${stat('المبيعات', s.month.sales, '', 'wide')}
-      ${stat('المكسب' + notFinal(s.month.notFinal), s.month.netProfit)}
-      ${stat('المصاريف', s.month.expenses)}
+      ${stat('المبيعات', s.month.sales, cmp ? `الشهر اللي فات لحد يوم ${dm(cmp.lastMonth.to)}: ${money(cmp.lastMonth.sales)}${chg(s.month.sales, cmp.lastMonth.sales)}` : '', 'wide')}
+      ${stat('المكسب' + notFinal(s.month.notFinal), s.month.netProfit, cmp ? `اللي فات: ${money(cmp.lastMonth.netProfit)}${chg(s.month.netProfit, cmp.lastMonth.netProfit)}` : '')}
+      ${stat('المصاريف', s.month.expenses, cmp ? `اللي فات: ${money(cmp.lastMonth.expenses)}${chg(s.month.expenses, cmp.lastMonth.expenses)}` : '')}
     </div>
     <h2>الحسابات</h2>
     <div class="stats">
@@ -301,28 +320,37 @@ function summary(c, s) {
       ${s.money.map((m) => `<tr><td>${esc(m.name)}</td><td class="num${m.balance < 0 ? ' neg' : ''}">${money(m.balance)}</td></tr>`).join('')}
       <tr class="total-row"><td>الإجمالي</td><td class="num">${money(s.moneyTotal)}</td></tr>
     </table></div>`;
+  const go = c.querySelector('#go-late');
+  if (go) go.onclick = () => { state.tab = 'customers'; state.query = ''; state.lateOnly = true; main(); };
 }
 
 function people(c, s, tab) {
   const isCust = tab === 'customers';
   const rows = isCust ? s.customers : s.suppliers;
   const total = isCust ? s.receivableTotal : s.payableTotal;
+  const late = isCust ? lateCustomers(s) : [];
+  const lateOnly = isCust && state.lateOnly && late.length > 0;
   c.innerHTML = `
     <input class="search" id="q" type="search" placeholder="${isCust ? 'دوّر على زبون بالاسم' : 'دوّر على مورد بالاسم'}" value="${esc(state.query)}" autocomplete="off">
-    <div class="muted small gap-below">${isCust ? 'لينا عند الزبائن' : 'علينا للموردين'}: <b class="ltr">${money(total)} ج</b> · ${rows.length} ${isCust ? 'زبون' : 'مورد'}</div>
+    ${late.length ? `<div class="chips"><button data-late="0" class="${lateOnly ? '' : 'on'}">الكل (${rows.length})</button><button data-late="1" class="${lateOnly ? 'on' : ''}">المتأخرين أكتر من ${s.lateDays} يوم (${late.length})</button></div>` : ''}
+    <div class="muted small gap-below">${lateOnly
+      ? `المتأخرين: <b class="ltr">${money(late.reduce((t, x) => t + x[2], 0))}</b> ج · ${late.length} زبون`
+      : `${isCust ? 'لينا عند الزبائن' : 'علينا للموردين'}: <b class="ltr">${money(total)}</b> ج · ${rows.length} ${isCust ? 'زبون' : 'مورد'}`}</div>
     <div id="list"></div>`;
+  c.querySelectorAll('[data-late]').forEach((b) => (b.onclick = () => { state.lateOnly = b.dataset.late === '1'; people(c, s, tab); }));
   const list = c.querySelector('#list');
   const draw = () => {
     const q = normalizeArabic(state.query);
-    const shown = q ? rows.filter((r) => normalizeArabic(r[0]).includes(q)) : rows;
+    const base = lateOnly ? late : rows;
+    const shown = q ? base.filter((r) => normalizeArabic(r[0]).includes(q)) : base;
     list.innerHTML = shown.length === 0
       ? `<div class="empty">${q ? 'مفيش اسم كده' : isCust ? 'مفيش زبون عليه فلوس' : 'مفيش مورد ليه فلوس'}</div>`
       : shown.map((r) => {
-        const [name, phone, amount, lastPay] = r;
+        const [name, phone, amount, lastPay, lateBy] = r;
         const tel = phone ? phone.replace(/[^\d+]/g, '') : '';
         return `<div class="person">
           <div class="who"><div class="name">${esc(name)}</div>
-            <div class="muted small">${tel ? `<span class="ltr">${esc(phone)}</span>` : 'مفيش رقم'}${isCust ? ` · آخر دفعة: ${lastPay ? dayText(lastPay) : 'لسه'}` : ''}</div></div>
+            <div class="muted small">${tel ? `<span class="ltr">${esc(phone)}</span>` : 'مفيش رقم'}${isCust ? ` · آخر دفعة: ${lastPay ? dayText(lastPay) : 'لسه'}` : ''}</div>${lateBy ? `<div class="small late">متأخر ${lateBy} يوم</div>` : ''}</div>
           <div class="amount">${money(amount)}</div>
           ${tel ? `<a class="call" href="tel:${esc(tel)}" aria-label="اتصل بـ ${esc(name)}">📞</a>` : '<span class="call none">مفيش</span>'}
         </div>`;
@@ -345,7 +373,7 @@ function tafareed(c, s) {
     <h2>تفاريد الزبائن · يوم <span class="ltr">${dayText(t.date)}</span></h2>
     ${t.date < s.date ? `<div class="card note">دي تفاريد آخر يوم فيه بيع (${dayText(t.date)}).</div>` : ''}
     <input class="search" id="q" type="search" placeholder="دوّر على زبون بالاسم" value="${esc(state.query)}" autocomplete="off">
-    <div class="muted small gap-below">${t.customers.length} زبون · إجمالي اليوم: <b class="ltr">${money(dayTotal)} ج</b></div>
+    <div class="muted small gap-below">${t.customers.length} زبون · إجمالي اليوم: <b class="ltr">${money(dayTotal)}</b> ج</div>
     <div id="list"></div>`;
   const list = c.querySelector('#list');
   const draw = () => {
@@ -357,7 +385,7 @@ function tafareed(c, s) {
           <div class="taf-head"><span>الزبون / <b>${esc(name)}</b></span><span>إجمالي اليوم: <b class="ltr">${money(total)}</b></span></div>
           <table class="lines taf-lines">
             <tr class="head"><td>الصنف</td><td class="num">الكمية</td><td class="num">السعر</td><td class="num">الإجمالي</td></tr>
-            ${lines.map(([item, piece, q, price, sum]) => `<tr><td>${esc(item)}</td><td class="num q">${qty(q, piece)}</td><td class="num">${money(price)}</td><td class="num">${money(sum)}</td></tr>`).join('')}
+            ${lines.map(([item, piece, q, price, sum, unit]) => `<tr><td>${esc(item)}</td><td class="num q">${qty(q, piece, unit)}</td><td class="num">${money(price)}</td><td class="num">${money(sum)}</td></tr>`).join('')}
             <tr class="total-row"><td colspan="3">الإجمالي</td><td class="num">${money(total)}</td></tr>
           </table></div>`).join('');
   };
@@ -366,10 +394,134 @@ function tafareed(c, s) {
   draw();
 }
 
+/** «المخزن» (laptop README 94/98): the shop's own stock with its value, a search, units and order; apart, the trucks
+ * still being sold for their supplier. A summary from an older laptop has rows [item, by piece, qty] only. */
 function stock(c, s) {
-  c.innerHTML = `<div class="card"><h2>المخزن دلوقتي</h2>${s.stock.length === 0 ? '<div class="empty">المخزن فاضي</div>'
-    : `<table class="lines">${s.stock.map(([name, piece, q]) => `<tr><td>${esc(name)}</td><td class="num">${qty(q, piece)}</td></tr>`).join('')}</table>`}</div>
+  const withValue = s.stock.some((r) => r.length > 3);
+  const units = [...new Set([...s.stock.map((r) => unitKey(r[1], r[4])), ...(s.stockTrucks || []).map((t) => unitKey(t[1], t[5]))])];
+  const truckUnit = (t) => t[5];
+  if (state.stockUnit !== 'all' && !units.includes(state.stockUnit)) state.stockUnit = 'all';
+  const chip = (key, value, label) => `<button data-${key}="${value}" class="${state[key === 'unit' ? 'stockUnit' : 'stockSort'] === value ? 'on' : ''}">${label}</button>`;
+  c.innerHTML = `
+    <input class="search" id="q" type="search" placeholder="دوّر على صنف" value="${esc(state.query)}" autocomplete="off">
+    ${units.length > 1 ? `<div class="chips">${chip('unit', 'all', 'الكل')}${['kg', 'tola', 'p', 'l'].filter((u) => units.includes(u)).map((u) => chip('unit', u, UNIT_NAMES[u])).join('')}</div>` : ''}
+    <div class="chips"><span class="muted small">رتّب:</span>${chip('sort', 'name', 'بالاسم')}${chip('sort', 'qty', 'بالكمية')}${withValue ? chip('sort', 'value', 'بالقيمة') : ''}</div>
+    <div id="list"></div>
     ${s.awaitingTrucks ? `<div class="card note">عربيات مستنية حساب: <b>${s.awaitingTrucks}</b></div>` : ''}`;
+  c.querySelectorAll('[data-unit]').forEach((b) => (b.onclick = () => { state.stockUnit = b.dataset.unit; stock(c, s); }));
+  c.querySelectorAll('[data-sort]').forEach((b) => (b.onclick = () => { state.stockSort = b.dataset.sort; stock(c, s); }));
+  const list = c.querySelector('#list');
+  const draw = () => {
+    const rows = filterStock(s.stock, { q: state.query, unit: state.stockUnit, sort: state.stockSort });
+    const nq = normalizeArabic(state.query);
+    const trucks = (s.stockTrucks || []).filter((t) => (state.stockUnit === 'all' || unitKey(t[1], truckUnit(t)) === state.stockUnit) && (!nq || normalizeArabic(t[0]).includes(nq)));
+    const value = rows.reduce((t, r) => t + (r[3] ?? 0), 0);
+    list.innerHTML = `<div class="card"><h2>مخزن المحل</h2>
+      ${withValue ? `<div class="muted small gap-below">قيمته بسعر التكلفة: <b class="ltr">${money(value)}</b> ج · ${rows.length} صنف</div>` : ''}
+      ${rows.length === 0 ? `<div class="empty">${nq ? 'مفيش صنف كده' : 'المخزن فاضي'}</div>`
+        : `<table class="lines stock-lines">${withValue ? '<tr class="head"><td>الصنف</td><td class="num">الكمية</td><td class="num">القيمة</td></tr>' : ''}
+          ${rows.map((r) => `<tr class="${r[2] < 0 ? 'neg-row' : ''}"><td>${esc(r[0])}${r[2] < 0 ? ' <span class="tag red">بالسالب</span>' : ''}</td>
+            <td class="num q${r[2] < 0 ? ' neg' : ''}">${qty(r[2], r[1], r[4])}</td>${withValue ? `<td class="num${r[3] < 0 ? ' neg' : ''}">${money(r[3])}</td>` : ''}</tr>`).join('')}
+          ${withValue && rows.length > 1 ? `<tr class="total-row"><td colspan="2">الإجمالي</td><td class="num">${money(value)}</td></tr>` : ''}</table>`}</div>
+      ${trucks.length ? `<div class="card"><h2>عربيات لسه بتتباع للمورد</h2><div class="muted small gap-below">مش من مخزن المحل ومش في القيمة.</div>
+        <table class="lines stock-lines">${trucks.map((t) => `<tr><td>${esc(t[0])}<div class="muted small">${[t[3] ? esc(t[3]) : '', t[4] ? 'السعر بعدين' : 'بالعمولة'].filter(Boolean).join(' · ')}</div></td>
+          <td class="num q">${qty(t[2], t[1], truckUnit(t))}</td></tr>`).join('')}</table></div>` : ''}`;
+  };
+  const qi = c.querySelector('#q');
+  qi.oninput = () => { state.query = qi.value; draw(); };
+  draw();
+}
+
+/** «المكسب» (laptop README 98): the last 30 days by the day of the sale (as «المكسب» on the laptop), this month by item,
+ * and this month's expenses with the notes of «تقرير المصاريف». */
+function profit(c, s) {
+  if (!s.profitDays) {
+    c.innerHTML = '<div class="empty">صفحة المكسب محتاجة نسخة أحدث من ميزان على الكمبيوتر. حدّث البرنامج وابعت تاني.</div>';
+    return;
+  }
+  const v = state.profitView;
+  c.innerHTML = `<div class="chips">
+      <button data-v="days" class="${v === 'days' ? 'on' : ''}">آخر 30 يوم</button>
+      <button data-v="items" class="${v === 'items' ? 'on' : ''}">حسب الصنف</button>
+      <button data-v="expenses" class="${v === 'expenses' ? 'on' : ''}">المصاريف</button></div><div id="pv"></div>`;
+  c.querySelectorAll('[data-v]').forEach((b) => (b.onclick = () => { state.profitView = b.dataset.v; profit(c, s); }));
+  const pv = c.querySelector('#pv');
+  ({ days: profitDays, items: profitItems, expenses: expensesView }[v] || profitDays)(pv, s);
+}
+
+function profitDays(c, s) {
+  const p = s.profitDays;
+  const days = p.rows.map((r, i) => ({ date: addDays(p.from, i), sales: r ? r[0] : 0, profit: r ? r[1] : 0, unknown: r ? r[2] : 0 }));
+  const sales = days.reduce((t, d) => t + d.sales, 0), net = days.reduce((t, d) => t + d.profit, 0), unknown = days.reduce((t, d) => t + d.unknown, 0);
+  // One bar a day: up = profit (green), down = loss (red); the zero line sits as high as the biggest loss needs.
+  const up = Math.max(0, ...days.map((d) => d.profit)), down = Math.max(0, ...days.map((d) => -d.profit));
+  const H = 120, scale = (H - 8) / Math.max(1, up + down), zero = 4 + up * scale;
+  const W = 300, bw = W / 30;
+  const bars = days.map((d, i) => {
+    if (!d.profit) return '';
+    const h = Math.max(2, Math.abs(d.profit) * scale), x = W - (i + 1) * bw + 1; // right to left: oldest on the right
+    const y = d.profit > 0 ? zero - h : zero;
+    return `<rect x="${x.toFixed(1)}" y="${y.toFixed(1)}" width="${(bw - 2).toFixed(1)}" height="${h.toFixed(1)}" rx="2" class="${d.profit > 0 ? 'up' : 'down'}"/>`;
+  }).join('');
+  const hits = days.map((d, i) => `<rect x="${(W - (i + 1) * bw).toFixed(1)}" y="0" width="${bw.toFixed(1)}" height="${H}" class="hit" data-i="${i}"/>`).join('');
+  c.innerHTML = `
+    <div class="stats">
+      ${stat('المبيعات', sales, `من ${dayText(p.from)} لـ ${dayText(p.to)}`, 'wide')}
+      ${stat('صافي المكسب', net)}
+      ${stat('متوسط اليوم', Math.round(net / 30))}
+    </div>
+    <div class="card chart-card"><h2>المكسب كل يوم</h2>
+      <svg class="bars" viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" role="img" aria-label="صافي المكسب كل يوم في آخر 30 يوم">
+        <line x1="0" x2="${W}" y1="${zero}" y2="${zero}" class="base"/>${bars}${hits}</svg>
+      <div class="axis"><span class="ltr">${dm(p.from)}</span><span class="ltr">${dm(p.to)}</span></div>
+      <div class="tip muted small" id="tip">دوس على أي يوم تشوف أرقامه.</div></div>
+    ${unknown ? `<div class="card note">فيه مبيعات <b class="ltr">${money(unknown)}</b> ج من عربيات لسه فاتورتها ما اتعملتش: داخلة في المبيعات، ومكسبها يتحسب لما الفاتورة تتعمل.</div>` : ''}
+    <div class="card"><table class="lines">
+      <tr class="head"><td>اليوم</td><td class="num">المبيعات</td><td class="num">المكسب</td></tr>
+      ${days.filter((d) => d.sales || d.profit || d.unknown).reverse().map((d) => `<tr><td class="ltr-cell">${dayText(d.date)}${d.unknown ? ' <span class="tag">مش نهائي</span>' : ''}</td>
+        <td class="num">${money(d.sales)}</td><td class="num${d.profit < 0 ? ' neg' : ''}">${money(d.profit)}</td></tr>`).join('') || '<tr><td colspan="3" class="empty">مفيش بيع في آخر 30 يوم</td></tr>'}
+    </table><div class="muted small">زي شاشة «المكسب» على الكمبيوتر (حسب يوم البيع، بعد المصاريف).</div></div>`;
+  const tip = c.querySelector('#tip');
+  c.querySelectorAll('.hit').forEach((r) => (r.onclick = () => {
+    const d = days[Number(r.dataset.i)];
+    c.querySelectorAll('.hit.sel').forEach((x) => x.classList.remove('sel'));
+    r.classList.add('sel');
+    tip.innerHTML = `<b class="ltr">${dayText(d.date)}</b>: مبيعات ${money(d.sales)} · مكسب <b class="${d.profit < 0 ? 'neg' : ''}">${money(d.profit)}</b>${d.unknown ? ' · مش نهائي' : ''}`;
+  }));
+}
+
+function profitItems(c, s) {
+  const p = s.profitItems;
+  const sales = p.rows.reduce((t, r) => t + r[3], 0), prof = p.rows.reduce((t, r) => t + r[4], 0), unknown = p.rows.reduce((t, r) => t + r[5], 0);
+  c.innerHTML = `
+    <div class="muted small gap-below">الشهر ده: من ${dayText(p.from)} لـ ${dayText(p.to)} · الأحسن الأول</div>
+    <div class="stats">${stat('المبيعات', sales)}${stat('مكسب البيع', prof)}</div>
+    ${unknown ? `<div class="card note">فيه مبيعات <b class="ltr">${money(unknown)}</b> ج لسه من غير تكلفة (عربيتها فاتورتها ما اتعملتش): مكسبها مش محسوب هنا.</div>` : ''}
+    ${p.rows.length === 0 ? '<div class="empty">مفيش بيع الشهر ده</div>' : p.rows.map(([name, piece, q, sl, pr, un, unit]) => `<div class="card item-row">
+      <div class="item-head"><b>${esc(name)}</b><span class="ltr${pr < 0 ? ' neg' : ''}"><b>${money(pr)}</b> <small class="muted">مكسب</small></span></div>
+      <div class="muted small">${qty(q, piece, unit)} · مبيعات ${money(sl)}${q ? ` · متوسط السعر ${money(Math.round((sl * 1000) / q))}` : ''}${un ? ` · <span class="tag">${money(un)} مش نهائي</span>` : ''}</div></div>`).join('')}
+    <div class="muted small">مكسب البيع بس: الهالك والمصاريف مش داخلين هنا.</div>`;
+}
+
+function expensesView(c, s) {
+  const e = s.expenses;
+  const total = e.rows.reduce((t, r) => t + r[1], 0), prev = e.rows.reduce((t, r) => t + r[3], 0);
+  const days = Math.round((Date.parse(e.to + 'T00:00:00Z') - Date.parse(e.from + 'T00:00:00Z')) / 86400000) + 1;
+  const notes = expenseNotes(e);
+  c.innerHTML = `
+    <div class="muted small gap-below">الشهر ده: من ${dayText(e.from)} لـ ${dayText(e.to)} · مقارن بالـ${days} يوم اللي قبلها</div>
+    <div class="stats">
+      ${stat('المصاريف', total, `اللي قبلها: ${money(prev)}${chg(total, prev)}`, 'wide')}
+      ${stat('في اليوم', Math.round(total / days))}
+      ${stat('أكبر مصروف', e.rows[0]?.[1] ?? 0, e.rows[0] ? esc(e.rows[0][0]) : '')}
+    </div>
+    ${notes.length ? `<div class="card"><h2>ملاحظات تساعدك تقلل المصاريف</h2><ul class="notes">${notes.map((n) => `<li>${esc(n)}</li>`).join('')}</ul></div>` : ''}
+    <div class="card">${e.rows.length === 0 ? '<div class="empty">مفيش مصاريف الشهر ده</div>' : `<table class="lines">
+      <tr class="head"><td>النوع</td><td class="num">المبلغ</td><td class="num">قبلها</td></tr>
+      ${e.rows.map(([name, amount, count, before]) => `<tr><td>${esc(name)}<div class="muted small">${count} مرة · ${total ? Math.round((amount * 100) / total) : 0}%</div></td>
+        <td class="num">${money(amount)}</td><td class="num muted">${money(before)}${chg(amount, before)}</td></tr>`).join('')}
+      <tr class="total-row"><td>الإجمالي</td><td class="num">${money(total)}</td><td class="num">${money(prev)}</td></tr></table>`}
+    ${e.left ? `<div class="muted small">«رد سلف قديمة» مش محسوبة مصاريف: ${money(e.left)} ج.</div>` : ''}</div>`;
 }
 
 function menu() {

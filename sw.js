@@ -1,6 +1,6 @@
 // Keeps the app's own files on the phone so it opens with no internet. It never stores or sends the shop's data
 // (that lives only in the phone's encrypted vault). A new VERSION replaces the old files the next time the phone is online.
-const VERSION = 'mizaan-mobile-2';
+const VERSION = 'mizaan-mobile-3';
 const FILES = [
   './', 'index.html', 'app.css', 'app.js', 'core.js', 'manifest.webmanifest', 'vendor/jsQR.js',
   'icons/icon-180.png', 'icons/icon-192.png', 'icons/icon-512.png',

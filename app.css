@@ -101,3 +101,36 @@ h2 { font-size: 1.15rem; margin: 0 0 8px; }
 .taf-lines .head td { color: var(--muted); font-size: 0.8rem; font-weight: 400; }
 .tabs button { font-size: 0.88rem; }
 .taf-lines td.q { direction: rtl; }
+
+/* README 98 (laptop): comparisons, filters, «المكسب» */
+.chips { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; margin-bottom: 10px; }
+.chips button { border: 1.5px solid var(--line); background: var(--card); color: var(--ink); border-radius: 999px; padding: 6px 14px; font-weight: 700; font-size: 0.9rem; min-height: 38px; }
+.chips button.on { background: var(--green); border-color: var(--green); color: #fff; }
+.chg { font-size: 0.8rem; font-weight: 700; direction: ltr; unicode-bidi: isolate; }
+.chg.up { color: var(--green); }
+.chg.down { color: var(--red); }
+.warn-line { display: block; width: 100%; font: inherit; text-align: start; border: none; margin-bottom: 10px; }
+.go { cursor: pointer; }
+.go .arrow { float: left; font-weight: 700; }
+.late { color: var(--red); font-weight: 700; }
+.lines .head td { color: var(--muted); font-size: 0.8rem; font-weight: 400; }
+.cmp tr.strong td { font-weight: 700; }
+.cmp td { font-size: 0.95rem; }
+.lines td.q { direction: rtl; }
+
+.tag.red { background: #fbe3e1; color: var(--red); }
+.chart-card .bars { width: 100%; height: 130px; display: block; }
+.bars .up { fill: #12805a; }
+.bars .down { fill: #c0392b; }
+.bars .base { stroke: var(--line); stroke-width: 1; }
+.bars .hit { fill: transparent; }
+.bars .hit.sel { fill: #0000000d; }
+.axis { display: flex; justify-content: space-between; font-size: 0.8rem; color: var(--muted); }
+.tip { min-height: 1.5em; margin-top: 4px; }
+.item-row { padding: 10px 14px; margin-bottom: 8px; }
+.item-head { display: flex; justify-content: space-between; gap: 8px; }
+.notes { margin: 0; padding-inline-start: 1.2em; }
+.notes li { margin-bottom: 6px; }
+.tabs button { font-size: 0.8rem; padding-inline: 0; }
+.lines td + td.num { padding-right: 12px; }
+.person .late { margin-top: 1px; }

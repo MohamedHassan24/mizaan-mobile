@@ -1,12 +1,13 @@
 {
  "note": "Made by tests/make-fixture.cjs with the laptop code. Test keys only.",
- "pairingA": "MZP1/1a224075/a8iF7TwMe6N1tuaKFfZa5-Tw0g5rx_yozVL0e2MvNg8/%D8%A3%D8%B3%D9%85%D8%A7%D9%83%20%D8%A7%D9%84%D8%AD%D8%A7%D8%AC%20%D8%AD%D8%B3%D9%86",
- "pairingB": "MZP1/1369a2ed/_eurUGt-5btPF19OsAmNs-uak1Pux-2e4uDwdgqB9cY/%D8%A3%D8%B3%D9%85%D8%A7%D9%83%20%D8%A7%D9%84%D8%AD%D8%A7%D8%AC%20%D8%AD%D8%B3%D9%86",
- "pairingStranger": "MZP1/800acc1d/SUtqVcjwiq-pRvDjZ3yntXQpgDP1khhq_rUBGxYlgJY/%D9%85%D8%AD%D9%84%20%D8%AA%D8%A7%D9%86%D9%8A",
+ "pairingA": "MZP1/fa250c7a/RAzCcGMZc1CLRZHa2OENCsCcxo2_LYb1vOp-MzyuOxA/%D8%A3%D8%B3%D9%85%D8%A7%D9%83%20%D8%A7%D9%84%D8%AD%D8%A7%D8%AC%20%D8%AD%D8%B3%D9%86",
+ "pairingB": "MZP1/0c5654cb/Kaba890MZca8gHPwdaNgXc3qrPbu_T03iFOW-slOkeM/%D8%A3%D8%B3%D9%85%D8%A7%D9%83%20%D8%A7%D9%84%D8%AD%D8%A7%D8%AC%20%D8%AD%D8%B3%D9%86",
+ "pairingStranger": "MZP1/a7d4ba3f/UMk6CsNmJOwNP7q31lDOK8mmi74YMDLIX8m__gMtpSs/%D9%85%D8%AD%D9%84%20%D8%AA%D8%A7%D9%86%D9%8A",
  "frames": [
-  "MZ1/a1b2c3/0/3/TVpNMQIaIkB1tt6pFaE4imYj8auta7ooy3En8kaCGBRlaUuMD08zOFKxl1kBROtdNHBo6_ogmiABMwJPPs_YwXU2iZLiE2mi7eK8czFzC7qMhaoCr00pVQVdLq9Ds0N3TZVp58P38y_iAKy3pWnrgH_RURfmXBYQmnRKefkxfV3JG_QF9IIuaQEgCAlNHHpJbdSNyTY_M1oSjCIpN41DwacRF5pylR3lVk4nH1e7kbnE8t-8IQfns-iGIQYqpRUpUJaPtssnV3mOEFsM6wQwuR5UTdTo0f75NWQwF1VtW_yer6HnGT-ZiCqQblbe1TrTXXe_fGsGcIi5rPKOZKHQ3JbWtFO8GwQ0Pz2B-JSCWIRzkBkAvxkDoWtDY7ZO4L0gu596xUaEqolNRklu4xYzgGiVlU_f5q9pUZjdiFyQQ6fTdNp9QyF3tjtq-SjV7rAS65",
-  "MZ1/a1b2c3/1/3/DRXLACeTF6QUHm95U2PKkoUKdGqlCD6NQVjXQCaltIckXaJFVs5pX7Wnkz6bqDC3j9xOnyo9bbXrfp_RFRz2CCiMd3RFe5zOuIfSI5fAupcBN6PVK7J8aqLG4FaqruhWzNVsbzfnntAVP_9rPcDSvXX6ZU0kfKWQFFdo-ztC2bz3CRLuQANhJSKTeEL5emANgdLADaC7uMFROFEg2i9KzeI4rqax0F-k0ToBaMbNeqsoCM5IPI92Eq8zkUF1iQ97V8ETYaNC7VQYd7UgS1GGUWtapxJPprPZX1m_x6dhFRHjGp92ubCW9FF5R9PO8SV9VmDhIZsKKS8rTZw503hru6uChNwJG0RXKs9TNOPFrbP6lrr0unRBcODI0XPIOGUNQhHJ5mHrCSGsjj7QKnbqoUttNAZA0SyEcrCrAxpDdMzC5YejNMpCcPr0ACZQ-XALNc",
-  "MZ1/a1b2c3/2/3/u82RwrXfuHR4IsCQhzTXgkhqUHhxN1C4WfQqkQymtyWNQbISn19mgij1okNz7lItQaGuhwLRmRP2XC69M8crNHc5FjasKbpSbpqPwBn_i8o"
+  "MZ1/a1b2c3/0/4/TVpNMQL6JQx6wC8jcksXXyzZimv6WzwmmusKLK9Q8iC3HWSXkmJDOwyFDFpyQAMBp6B-cwv19P2qbVuaxFdji2WUi2HXDFZUy3BViKtME6NAIIX39xr5RB4rDYfiTmT5VXsNurrDLoKOS_2YWhDea_6sG4M5Dse427RlBZZexUGHtcR7YGizOL0U1hZmgAlRkc3oG6fyRAw_6efEzrOxKGRrmeABrzAXqusxzGsge_iac6WKyWN7xzWZHFDjAtkG5L2ugh1UICfhaUbxwC_oUL-55NuaonGsn-rDNOff582AKs-hkh18DHituROwtidSSODg3_wTxcWx1spaQ_0pdU5H_j0r0g-mf9AoAzQEyFZj9OjrC6gy37rby_AJQFIrr_cAv_RfUnAuO5N1IeM2p6Jb04j5u2FFvAOZ_xURZgIeOGsIQxvg-lJXEtyiWGlfTJ",
+  "MZ1/a1b2c3/1/4/EjKu1uCD-oi4JX76LckMdos0i7vJpn9i0nxSD3C80ipnmUHobiY4LWoAdbPffJCzOuuZK3-vr8PqFcnA5suQYX_4OcJw8oSJ4PhW8ljzBgYXqMO5Ji9KivjFr8d8Znq_bIWy-HVyW-aN1hLsumP0uKlTrJ-QOjfHFfvOPxns9_kdLI7Kjmq2ioixL4ol1EIRrIyBRh3WAgWyYFIndODs4HYl8Xk5CX3KlVpNBbrnO6Wy1Kf3HmBlT3GjqxkL1-tB2Ja0VunMGwUX9j7De2ackoZj-Vxp9HllNfLAN6iliiLqDi2VYRoHudjm39_HmxhgHeBPmuCy6CZLUR-PgeSxzrfLbDSu50y1aMU3MHb31SGtUwN1Fo63V0wyEYZKydS14Mn7is5bBw9T2tiXihiebPb7pBjDZIdJWZuaPbIuZkxinpo38M1y-_KskRKdvjKNE2",
+  "MZ1/a1b2c3/2/4/55pHZO9oddbdoDY_rgdvAJvt8jofpAV_yd7QLV8nBaMqpMWeWOHsIib1khXLYZhL0p0zJ0fEdZYBH4pFzr9inARTrra5KQCSGNuWSKK3tTaZDFjncGscv1RjOPC1Nzt5UvUOk4qrp82ZecDieyepsKsyKxDFGqaRTVHKgfkE1RswDhJTsvT1XSJaDH3insKURRFkyHNPFS3hQkj7DLpe83Il0tlZSVp9dtTG4Eca2ar1siAWMlbFKvqoU4fM68mRR29cTctxtSxmnK3iDCr3LWN88XSD26srecQOrvka3VSIeFyK_rfkZQYyxfnPE5DTqnPl70oOY80Th-GB_b-0QTgW8qDiKnN5TzqoHQwBTLM9Jt9R3oPU1mF6-bx8TpGTnjzWv6g0UatO0SfYB6OPmhSPYdsPhzWDIDP2yzmhad44oU5SSozdEZ62mNLA6fIPzC",
+  "MZ1/a1b2c3/3/4/jx_kjkYvR73M5f9ztFErHPc0pCOVFKY2fVMBRjV2vEAFDwWzJ8EJwuLn3JhdvsFrIkgVrRSdQtA1FHMcwoEfwX-73QtIf9"
  ],
  "snapshot": {
   "v": 1,
@@ -48,7 +49,8 @@
     "مطعم الصيّاد",
     "01223334444",
     140000,
-    "2026-11-28"
+    "2026-11-28",
+    20
    ],
    [
     "محل أبو يوسف",
@@ -76,12 +78,21 @@
    [
     "بلطي",
     0,
-    70500
+    70500,
+    352500
    ],
    [
     "بلطي طاولة",
     1,
-    12000
+    12000,
+    600000
+   ],
+   [
+    "سبيط",
+    1,
+    -2000,
+    -6000,
+    "p"
    ]
   ],
   "awaitingTrucks": 2,
@@ -126,6 +137,143 @@
      ]
     ]
    ]
+  },
+  "compare": {
+   "yesterday": {
+    "sales": 900000,
+    "netProfit": 120000,
+    "notFinal": false
+   },
+   "lastWeek": {
+    "sales": 1000000,
+    "netProfit": -5000,
+    "notFinal": true
+   },
+   "lastMonth": {
+    "from": "2026-11-01",
+    "to": "2026-11-03",
+    "sales": 3000000,
+    "expenses": 60000,
+    "netProfit": 400000,
+    "notFinal": false
+   }
+  },
+  "todayMoney": {
+   "collections": 300000,
+   "supplierPayments": 200000
+  },
+  "belowCost": {
+   "invoices": 1,
+   "loss": 5000
+  },
+  "lateDays": 15,
+  "stockTrucks": [
+   [
+    "شبار",
+    0,
+    30000,
+    "أبو علي",
+    0
+   ],
+   [
+    "زيت سمك",
+    0,
+    1500,
+    null,
+    1,
+    "l"
+   ]
+  ],
+  "profitDays": {
+   "from": "2026-11-04",
+   "to": "2026-12-03",
+   "rows": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    [
+     800000,
+     150000,
+     0
+    ],
+    [
+     1000000,
+     -20000,
+     50000
+    ],
+    [
+     1234550,
+     187525,
+     0
+    ]
+   ]
+  },
+  "profitItems": {
+   "from": "2026-12-01",
+   "to": "2026-12-03",
+   "rows": [
+    [
+     "بلطي",
+     0,
+     300000,
+     2100000,
+     400000,
+     0
+    ],
+    [
+     "سبيط",
+     1,
+     3000,
+     90000,
+     -3000,
+     0,
+     "p"
+    ]
+   ]
+  },
+  "expenses": {
+   "from": "2026-12-01",
+   "to": "2026-12-03",
+   "rows": [
+    [
+     "ثلج",
+     60000,
+     3,
+     40000
+    ],
+    [
+     "أخرى",
+     30000,
+     1,
+     0
+    ]
+   ],
+   "left": 0,
+   "salesProfit": 397000
   }
  }
 }

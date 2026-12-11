@@ -17,14 +17,25 @@ const snapshot = {
   receivableTotal: 243050,
   suppliers: [['الحاج سيد', '01001112222', 500000]],
   payableTotal: 500000,
-  stock: [['بلطي', 0, 70500], ['بلطي طاولة', 1, 12000]],
+  stock: [['بلطي', 0, 70500, 352500], ['بلطي طاولة', 1, 12000, 600000], ['سبيط', 1, -2000, -6000, 'p']],
   awaitingTrucks: 2,
   advances: { owedToUs: 30000, weOwe: 0 },
   tafareed: { date: '2026-12-03', customers: [
     ['مطعم الصيّاد', 140000, [['بلطي', 0, 20000, 7000, 140000]]],
     ['محل أبو يوسف', 98050, [['بوري', 0, 10500, 8500, 89250], ['بلطي طاولة', 1, 2000, 4400, 8800]]],
   ] },
+  // Laptop README 98
+  compare: { yesterday: { sales: 900000, netProfit: 120000, notFinal: false }, lastWeek: { sales: 1000000, netProfit: -5000, notFinal: true },
+    lastMonth: { from: '2026-11-01', to: '2026-11-03', sales: 3000000, expenses: 60000, netProfit: 400000, notFinal: false } },
+  todayMoney: { collections: 300000, supplierPayments: 200000 },
+  belowCost: { invoices: 1, loss: 5000 },
+  lateDays: 15,
+  stockTrucks: [['شبار', 0, 30000, 'أبو علي', 0], ['زيت سمك', 0, 1500, null, 1, 'l']],
+  profitDays: { from: '2026-11-04', to: '2026-12-03', rows: [...Array(27).fill(0), [800000, 150000, 0], [1000000, -20000, 50000], [1234550, 187525, 0]] },
+  profitItems: { from: '2026-12-01', to: '2026-12-03', rows: [['بلطي', 0, 300000, 2100000, 400000, 0], ['سبيط', 1, 3000, 90000, -3000, 0, 'p']] },
+  expenses: { from: '2026-12-01', to: '2026-12-03', rows: [['ثلج', 60000, 3, 40000], ['أخرى', 30000, 1, 0]], left: 0, salesProfit: 397000 },
 };
+snapshot.customers[0].push(20); // مطعم الصيّاد: late 20 days
 const envelope = m.sealSnapshot(snapshot, [{ tag: a.tag, keyHex: a.key.toString('hex') }, { tag: b.tag, keyHex: b.key.toString('hex') }]);
 const frames = m.toFrames(envelope, 'a1b2c3');
 fs.mkdirSync(path.join(__dirname, 'fixtures'), { recursive: true });

@@ -3,7 +3,8 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
 import {
-  FrameCollector, NotPairedError, lockSeconds, money, normalizeArabic, openEnvelope, openVault, parsePairing, pinKey, qty, sealVault, whenText,
+  FrameCollector, NotPairedError, addDays, change, expenseNotes, filterStock, lateCustomers, lockSeconds, money, normalizeArabic, openEnvelope, openVault,
+  parsePairing, pinKey, qty, sealVault, unitKey, whenText,
 } from '../core.js';
 
 const fx = JSON.parse(readFileSync(new URL('./fixtures/sample.json', import.meta.url)));
@@ -66,4 +67,46 @@ test('Arabic search and numbers', () => {
   assert.equal(qty(12000, true), '12 طاولة');
   assert.match(whenText('2026-12-03T19:40:00Z', new Date('2026-12-03T20:00:00Z')), /^النهارده 9:40/);
   assert.match(whenText('2026-12-02T19:40:00Z', new Date('2026-12-03T20:00:00Z')), /^امبارح/);
+});
+
+// ---- Laptop README 98 (2026-12-11)
+
+test('units: قطعة and لتر have their words', () => {
+  assert.equal(qty(4000, true, 'p'), '4 قطعة');
+  assert.equal(qty(1500, false, 'l'), '1.5 لتر');
+  assert.equal(qty(-2000, true), '-2 طاولة');
+  assert.deepEqual([unitKey(0), unitKey(1), unitKey(1, 'p'), unitKey(0, 'l')], ['kg', 'tola', 'p', 'l']);
+});
+
+test('stock: search, one unit, order by quantity or value; below zero stays', () => {
+  const rows = fx.snapshot.stock;
+  assert.deepEqual(filterStock(rows).map((r) => r[0]), ['بلطي', 'بلطي طاولة', 'سبيط']);
+  assert.deepEqual(filterStock(rows, { unit: 'tola' }).map((r) => r[0]), ['بلطي طاولة']);
+  assert.deepEqual(filterStock(rows, { unit: 'p' }).map((r) => r[0]), ['سبيط']);
+  assert.deepEqual(filterStock(rows, { sort: 'qty' }).map((r) => r[0]), ['بلطي', 'بلطي طاولة', 'سبيط']);
+  assert.deepEqual(filterStock(rows, { sort: 'value' }).map((r) => r[0]), ['بلطي طاولة', 'بلطي', 'سبيط']);
+  assert.deepEqual(filterStock(rows, { q: 'طاوله' }).map((r) => r[0]), ['بلطي طاولة']);
+  // A summary from an older laptop: rows without value or unit still work.
+  assert.deepEqual(filterStock([['بوري', 0, 1000], ['بلطي', 0, 5000]], { sort: 'qty' }).map((r) => r[0]), ['بلطي', 'بوري']);
+});
+
+test('late customers and changes', () => {
+  assert.deepEqual(lateCustomers(fx.snapshot).map((c) => [c[0], c[4]]), [['مطعم الصيّاد', 20]]);
+  assert.deepEqual(lateCustomers({ customers: [['أ', null, 1, null]] }), []);
+  assert.deepEqual([change(1150, 1000), change(900, 1000), change(5, 0), change(-50, -100)], ['+15%', '-10%', '', '+50%']);
+  assert.equal(addDays('2026-11-04', 29), '2026-12-03');
+  assert.equal(addDays('2026-03-01', -1), '2026-02-28');
+});
+
+test('expense notes: the laptop\'s rules (worked by hand)', () => {
+  // ثلج 600 (3 times, 400 before), أخرى 300 (new); 3 days; sales profit 3,970.
+  assert.deepEqual(expenseNotes(fx.snapshot.expenses), [
+    'أكبر مصروف «ثلج»: 600 ج، يعني 67% من المصاريف. لو قللته 10% توفر 60 ج.',
+    'المصاريف كلها زادت 125% عن المدة اللي قبلها (من 400 لـ 900 ج).',
+    '«ثلج» زاد 50% (من 400 لـ 600 ج): شوف إيه اللي اتغير.',
+    '«أخرى» مصروف جديد المدة دي: 300 ج.',
+    '«أخرى» فيها 300 ج (33%): اكتب ملاحظة مع المصروف أو استعمل نوع واضح، عشان تعرف الفلوس دي راحت فين.',
+    'المصاريف = 23% من مكسب البيع (900 من 3,970 ج).',
+  ]);
+  assert.deepEqual(expenseNotes({ from: '2026-12-01', to: '2026-12-03', rows: [], salesProfit: 0 }), []);
 });
